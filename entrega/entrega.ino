@@ -106,6 +106,7 @@ static THD_FUNCTION(top, arg)
       accumTicks += thdLoad->ticksPerCycle;
     }
     
+    float IdleCPULoad = 0.0;
     for (int tid = 1; tid < NUM_THREADS; tid++) {
       threadLoad_t * thdLoad = &sysLoad.threadLoad[tid];
       thdLoad->loadPerCycle_per = (100 * (float)thdLoad->ticksPerCycle) / accumTicks;
@@ -113,7 +114,8 @@ static THD_FUNCTION(top, arg)
       SerialUSB.print("  ticks(last cycle): ");
       SerialUSB.print(thdLoad->ticksPerCycle);
       SerialUSB.print("  CPU(%): ");
-      SerialUSB.print(thdLoad->loadPerCycle_per);
+      IdleCPULoad = thdLoad->loadPerCycle_per;
+      SerialUSB.print(IdleCPULoad);
       SerialUSB.print("   Cycle duration(ms): ");
       SerialUSB.print(threadCycle_ms[tid]);
       SerialUSB.print("  period(ms): ");
@@ -121,6 +123,10 @@ static THD_FUNCTION(top, arg)
     }
     SerialUSB.println();
     
+    if (IdleCPULoad > 15.0) {
+      SerialUSB.println("idle thread using too much CPU. Correcting to:")
+    }
+
     // Switch the led state
     ledState = (ledState == HIGH) ? LOW : HIGH;
     digitalWrite(LED_BUILTIN, ledState);
