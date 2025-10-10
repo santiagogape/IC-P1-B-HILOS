@@ -1,15 +1,39 @@
 /* ======================================================================= *\
- *  Ejemplo ChibiOS-3
- *  Este ejemplo muestra cómo estimar la carga computacional de cada hebra
- *  
- *  IMPORTANTE: en ChRt/src/rt/templates/chconf.h
- *    - CH_DBG_THREADS_PROFILING debe activarse (TRUE) 
- *    - CH_CFG_NO_IDLE_THREAD debe activarse (TRUE)
- *    
- *  Requiere el uso de la librería ChRt de Bill Greiman
- *    https://github.com/greiman/ChRt
- *    
- *  Asignatura (GII-IoT)
+Usando el código presentado en el último ejemplo como punto de partida, 
+se pide desarrollar un esquema de monitorización que permita balancear 
+la carga computacional en el microcontrolador y llevarla a una condición 
+“óptima”, definida como aquella en la que la utilización del procesador 
+no supera el 85% (15% del tiempo en la tarea idle/loop) y las tareas se 
+ejecutan respetando el periodo establecido, pero con el máximo posible 
+de intensidad computacional.
+Veamos algunos detalles e ideas:
+* A diferencia del ejemplo anterior, en el que usábamos una intensidad 
+  fija para cada hebra o tarea, definida mediante el vector 
+  threadLoad[NUM_THREADS], ahora cada tarea dispondrá de un rango 
+  ajustable de intensidad o carga computacional y será necesario 
+  declarar un valor mínimo y otro máximo.
+* Se recomienda comenzar verificando que se respetan las frecuencias 
+  de operación de cada hebra de trabajo con las hebras configuradas al
+  valor mínimo de intensidad o carga (mínimo consumo de tiempo de procesador).
+* Una vez “estabilizado” el periodo/frecuencia de repetición de las hebras,
+  la hebra top puede ajustar de forma cíclica la intensidad de carga de cada 
+  hebra y evaluar la nueva configuración verificando que:
+  
+  a) Se respetan las frecuencias de repetición de las hebras.
+  
+  b) No se supera el umbral de carga del sistema
+
+  En caso contrario, deberá reducirse la intensidad computacional 
+  de las hebras y revaluar la situación.
+
+* Extra: • Contemplar la posibilidad de que el tiempo de procesador de
+  cada hebra pueda incluir un cierto porcentaje de carga variable (aleatoria). 
+  En este supuesto, el margen que se ha reservado de tiempo de CPU debería 
+  servir para absorber estos “picos” momentáneos de carga. 
+  Es evidente que este supuesto exige cierta tolerancia o histéresis 
+  para distinguir sobrecargas puntuales de otras situaciones de sobrecarga 
+  permanente, entendiendo como sobrecarga aquella situación en la que el uso 
+  de procesador sobrepasa el umbral establecido (p.e. del 85%).
 \* ======================================================================= */ 
 #include <ChRt.h>
 #include <math.h>
@@ -51,9 +75,21 @@ typedef struct {
 
 systemLoad_t sysLoad;
 
+float sigmoide(float x) {
+  return 85.0 / (1.0 + expf(-0.1 * (x - 42.5)));
+}
+
+float sigmoideTanh(float x) {
+  return (85.0 / 2.0) * (1.0 + tanhf(0.1 * (x - (85.0 / 2.0))));
+}
+
 //------------------------------------------------------------------------------
 // Load estimator (top)
 // High priority thread that executes periodically
+/*
+  CPU_idle = 100% - (CPU_worker_1 + CPU_worker_2 + CPU_worker_3)
+  CPU_worker_n = 100*worker_n_ticksPerCycle/suma(threads_*_ticksPerCycle)
+*/
 //------------------------------------------------------------------------------
 BSEMAPHORE_DECL(top_sem, true);
 static THD_WORKING_AREA(waTop, 256);
@@ -124,7 +160,7 @@ static THD_FUNCTION(top, arg)
     SerialUSB.println();
     
     if (IdleCPULoad > 15.0) {
-      SerialUSB.println("idle thread using too much CPU. Correcting to:")
+      SerialUSB.println("idle thread using too much CPU. Correcting to:");
     }
 
     // Switch the led state
@@ -168,13 +204,13 @@ static THD_FUNCTION(worker, arg)
     
     deadline_i += period_i;
     
-/*
+// uncommented
     SerialUSB.print(worker_ID);
     SerialUSB.print(" ");
     SerialUSB.print(deadline_i);
     SerialUSB.print(" ");
     SerialUSB.println(chVTGetSystemTimeX());
-*/
+
     lastBeginTime_i = beginTime_i;
     threadCycle_ms[worker_ID] = TIME_I2MS(chVTGetSystemTimeX() - beginTime_i);
     if (deadline_i > chVTGetSystemTimeX()) {
