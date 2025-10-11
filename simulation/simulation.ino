@@ -78,6 +78,7 @@ volatile float iter_ideal_scaled_x[MAX_ITERS];
 volatile float iter_errors[MAX_ITERS];
 volatile float load_step = 10.0;   // puede variar dinámicamente
 volatile float avgGain = 0.0;
+volatile bool transition_zone_entered = false;
 void loop() {
   SerialUSB.print("threadLoad[1-3]: ");
   for (int i = 1; i < 4; i++) {
@@ -178,11 +179,12 @@ void loop() {
       float saturation_zone = saturation_limit * 0.8; // comienza a frenar  a partir de 80% del x donde concidero sigmoid(>x)=85 del rango
 
       // Fase de crecimiento
-      if (closer_x < transition_zone) {
+      if (!transition_zone_entered && closer_x < transition_zone) {
         ratio = fabsf(avgGain) / (Gdes + eps);     // crece rápido
       }
       // Zona de transición (mezcla lineal entre ambas)
       else if (closer_x < saturation_zone) {
+        transition_zone_entered = true; // closer_x fluctuates, so this should be used as long as it has reached this zone at least once
         float w = (closer_x - transition_zone) / (saturation_zone - transition_zone);
         float ratio_grow = fabsf(avgGain) / (Gdes + eps);
         float ratio_brake = fabsf(Gdes) / (avgGain + eps);
@@ -201,12 +203,8 @@ void loop() {
       } else if (ratio < 0.9f) {
         load_step *= 0.75f;   // frena si se pasa demasiado
       }
-      load_step = constrain(load_step, 10.0f, 200.0f);
+      load_step = constrain(load_step, 10.0f, 400.0f);
       
-
-      // Límites de seguridad
-      if (load_step < 1.0f)   load_step = 1.0f;
-      if (load_step > 200.0f) load_step = 200.0f;
 
       SerialUSB.print("Gobs: "); SerialUSB.print(Gobs);
       SerialUSB.print("  avgGain: "); SerialUSB.print(avgGain);
