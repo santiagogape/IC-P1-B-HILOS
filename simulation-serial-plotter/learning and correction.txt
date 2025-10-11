@@ -1,0 +1,33 @@
+threadLoad[1-3]: 50 50 50 
+scale: 20.00
+worker 1: 1158
+scale: 20.00
+worker 2: 1100
+scale: 20.00
+worker 3: 1116
+cpu 1: 11.58
+cpu 2: 16.50
+cpu 3: 11.16
+iter: 1
+worker input: 50
+load: 39.24
+closer x: 34.50
+closer load: 39.21
+threadLoad[1-3]: 50 50 50 
+scale: 20.00
+worker 1: 1204
+scale: 20.00
+worker 2: 1212
+scale: 20.00
+worker 3: 1212
+cpu 1: 12.04
+cpu 2: 18.18
+cpu 3: 12.12
+iter: 2
+worker input: 50
+load: 42.34
+closer x: 49.00
+closer load: 42.29
+error increased: 0.03 current: 0.05
+worker next load: 60
+Gain: 0.21  AvgGain: 0.04  Pred@100: 44.52  ratio: 0.52  load_step: 11.00

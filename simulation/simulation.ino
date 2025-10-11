@@ -2,22 +2,21 @@
 
 // ticks per cicle
 int ticksForWorker(int num) {
-  float min = num * 0.8;
-  float max = num * 1.2;
-  float scale = max - min;
+  float scale = 0.4 * num;
+  float noise = random(0, 100) / 100.0f; // 0..1
   SerialUSB.print("scale: ");SerialUSB.println(scale);
-  int result =  1000 + scale * (10.0 * (1+random(-50,50)/100.0)) ;
-  return result;
+  return (int)(1000 + scale * (0.6f + 0.8f * noise)); // ~[0.6..1.4]*scale
 }
 
 // ideal correction function
-float correction_speed = 0.01; 
-float saturation_scale = 100.0; // stimated to saturate correction load at a scale of 100 for load to be at 85% (limit on infinite is at 85, so actualy x=110 is closer.)
-int saturation_limit = 110;
+#define correction_speed 0.1f
+#define saturation_scale 50.0f // stimated to saturate correction load at a scale of 100 for load to be at 85% (limit on infinite is at 85, so actualy x=160 is closer.)
+#define saturation_limit 80
+#define interpolation_size  saturation_limit*2+1
 float sigmoid(float scaled_ideal_x) {
   return 85.0 / (1.0 + expf(((-1.0)*correction_speed) * (scaled_ideal_x - (saturation_scale / 2.0))));
 }
-volatile float interpolation[221]; // [i] in 0->saturation_limit*2 = sigmoide(i/2.0)
+volatile float interpolation[interpolation_size]; // [i] in 0->saturation_limit*2 = sigmoide(i/2.0)
 
 // Devuelve el i cuyo sigmoid(i) está más cerca de load
 float closest_scaled_ideal_x(float load) {
@@ -30,7 +29,7 @@ float closest_scaled_ideal_x(float load) {
   float best_i = 0.0;
   float best_diff = fabsf(f0 - target);
 
-  for (int i = 1; i < saturation_limit*2; i++) {
+  for (int i = 1; i < interpolation_size; i++) {
     float fi = interpolation[i];
     float diff = fabsf(fi - target);
     if (diff < best_diff) {
@@ -65,11 +64,10 @@ int accum = 10000;
 
 void setup(){
   SerialUSB.begin(115200);
-  for (int i=0;i<221;i++){
+  for (int i=0;i<=saturation_limit*2;i++){
     interpolation[i] = sigmoid(i/2.0f);
   }
 }
-
 
 volatile int iter = 0;
 volatile bool correcting = true;
@@ -78,30 +76,34 @@ volatile bool correcting = true;
 volatile float iter_loads[MAX_ITERS];
 volatile float iter_ideal_scaled_x[MAX_ITERS];
 volatile float iter_errors[MAX_ITERS];
-volatile int load_step = 10;
-
-
-void loop(){
+volatile float load_step = 10.0;   // puede variar dinámicamente
+volatile float avgGain = 0.0;
+void loop() {
   SerialUSB.print("threadLoad[1-3]: ");
   for (int i = 1; i < 4; i++) {
     SerialUSB.print(threadLoad[i]);
     SerialUSB.print(" ");
   }
   SerialUSB.println();
-  for (int i=1;i<4;i++){
+
+  // Simulación de carga
+  for (int i = 1; i < 4; i++) {
     loadTicks[i] = ticksForWorker(threadLoad[i]);
-    SerialUSB.print("woker ");SerialUSB.print(i);SerialUSB.print(": ");SerialUSB.println(loadTicks[i]);
-  }
-  loadTicks[2] = loadTicks[2]*1.5;
-  
-  loadTicks[4] = 10000 - (loadTicks[1]+loadTicks[2]+loadTicks[3]);
-
-  for (int i=1; i<4; i++){
-    CPU_i[i] = 100.0 * loadTicks[i]/accum;
-    SerialUSB.print("cpu ");SerialUSB.print(i);SerialUSB.print(":");SerialUSB.println(CPU_i[i]);
+    SerialUSB.print("worker "); SerialUSB.print(i);
+    SerialUSB.print(": "); SerialUSB.println(loadTicks[i]);
   }
 
-  CPU_i[4] = 100.0 - (CPU_i[1]+CPU_i[2]+CPU_i[3]);
+  loadTicks[2] = loadTicks[2] * 1.5;
+  loadTicks[4] = accum - (loadTicks[1] + loadTicks[2] + loadTicks[3]);
+
+  // Cálculo de CPU_i
+  for (int i = 1; i < 4; i++) {
+    CPU_i[i] = 100.0 * loadTicks[i] / accum;
+    SerialUSB.print("cpu "); SerialUSB.print(i);
+    SerialUSB.print(": "); SerialUSB.println(CPU_i[i]);
+  }
+
+  CPU_i[4] = 100.0 - (CPU_i[1] + CPU_i[2] + CPU_i[3]);
 
   float load = CPU_i[1] + CPU_i[2] + CPU_i[3];
 
@@ -109,39 +111,98 @@ void loop(){
   int index = closer_x * 2.0;
   float closer_load = interpolation[index];
 
-  SerialUSB.print("iter: ");SerialUSB.println(iter);
-  SerialUSB.print("worker input: ");SerialUSB.println(threadLoad[1]);
-  SerialUSB.print("load: ");SerialUSB.println(load);
-  SerialUSB.print("closer x: ");SerialUSB.println(closer_x);
-  SerialUSB.print("closer load: ");SerialUSB.println(closer_load);
-  if (closer_x > 100.0) {correcting = false;}
-  if (correcting ){
+  SerialUSB.print("iter: "); SerialUSB.println(iter);
+  SerialUSB.print("worker input: "); SerialUSB.println(threadLoad[1]);
+  SerialUSB.print("load: "); SerialUSB.println(load);
+  SerialUSB.print("closer x: "); SerialUSB.println(closer_x);
+  SerialUSB.print("closer load: "); SerialUSB.println(closer_load);
+
+  if (closer_x >= saturation_limit) { 
+    SerialUSB.println("Reached closer_x > 100.0, stopping correction.");
+    correcting = false;
+  }
+  if (iter > MAX_ITERS) {
+    SerialUSB.println("Reached MAX_ITERS, stopping correction.");
+    correcting = false;
+  }
+
+  if (correcting && iter<=MAX_ITERS) {
     float error = fabsf(load - closer_load);
-    float k = 1.5; // ganancia de ajuste
 
-    if (iter > 1){
-      if (iter_errors[iter-1] > error) {
-        SerialUSB.print("error decreased: ");SerialUSB.print(iter_errors[iter-1]);SerialUSB.print(" current:");SerialUSB.println(error);
+    if (iter > 1) {
+      if (iter_errors[iter - 1] > error) {
+        SerialUSB.print("error decreased: ");
       } else {
-        SerialUSB.print("error increased: ");SerialUSB.print(iter_errors[iter-1]);SerialUSB.print(" current:");SerialUSB.println(error);
+        SerialUSB.print("error increased: ");
       }
+      SerialUSB.print(iter_errors[iter - 1]);
+      SerialUSB.print(" current: ");
+      SerialUSB.println(error);
 
-
-      // Distribuir la corrección entre los tres workers
+      // Actualiza las cargas con el paso actual
       for (int i = 1; i < 4; i++) {
-        //float step = k * error;
-        //SerialUSB.print("step: ");SerialUSB.println(step);
         threadLoad[i] += load_step;
         if (threadLoad[i] < 0) threadLoad[i] = 0;
       }
-      SerialUSB.print("worker next load: ");SerialUSB.println(threadLoad[1]);
-    } 
-    
+      SerialUSB.print("worker next load: ");
+      SerialUSB.println(threadLoad[1]);
+    }
+
+    // Guardar valores de la iteración
     iter_loads[iter] = load;
     iter_ideal_scaled_x[iter] = closer_x;
     iter_errors[iter] = error;
     iter++;
-    
+
+    // ============================
+    // AUTOAJUSTE DE LOAD_STEP (derivada sigmoide)
+    // ============================
+    if (iter > 2) {
+      float dLoad = iter_loads[iter - 1] - iter_loads[iter - 2];
+      float dX    = iter_ideal_scaled_x[iter - 1] - iter_ideal_scaled_x[iter - 2];
+      if (fabsf(dX) < 1e-3f) dX = (dX >= 0 ? 1e-3f : -1e-3f);
+      float Gobs  = dLoad / dX;           // pendiente observada
+
+      // Pendiente deseada de la sigmoide en el punto actual:
+      float Gdes  = correction_speed * closer_load * (1.0f - closer_load/85.0f);
+
+      // Suaviza la ganancia observada para robustez al ruido
+      float alpha = 0.2f;
+      avgGain = (1 - alpha) * avgGain + alpha * Gobs;
+
+      // Ratio de ritmos (deseado/observado)
+      float eps   = 1e-3f;
+      float ratio = fabsf(avgGain) / (Gdes + eps);
+
+      // *** OPCIÓN 1: solo permitir aumentos (no disminuir nunca) ***
+      if (ratio > 1.05f) {
+        // Ajuste suave con saturación del factor de cambio por iteración
+        float factor = ratio;
+        if (factor > 1.25f) factor = 1.25f;  // máx +25% por iteración
+        load_step *= factor;
+      } // Si ratio <= 1.05, mantenemos el mismo paso (no lo bajamos)
+
+      // OPCIÓN 2: con histeresis arriba/abajo
+      /*
+      if (ratio > 1.10f) {          // lento → sube
+        load_step *= 1.15f;
+      } else if (ratio < 0.90f) {   // demasiado rápido → baja un poco
+        load_step *= 0.95f;
+      }
+      */
+      
+
+      // Límites de seguridad
+      if (load_step < 1.0f)   load_step = 1.0f;
+      if (load_step > 200.0f) load_step = 200.0f;
+
+      SerialUSB.print("Gobs: "); SerialUSB.print(Gobs);
+      SerialUSB.print("  avgGain: "); SerialUSB.print(avgGain);
+      SerialUSB.print("  Gdes: "); SerialUSB.print(Gdes);
+      SerialUSB.print("  ratio: "); SerialUSB.print(ratio);
+      SerialUSB.print("  load_step: "); SerialUSB.println(load_step);
+    }
+
   }
 
   delay(2000);
