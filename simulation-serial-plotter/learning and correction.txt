@@ -1,33 +1,600 @@
 threadLoad[1-3]: 50 50 50 
 scale: 20.00
-worker 1: 1158
+worker 1: 1016
 scale: 20.00
-worker 2: 1100
+worker 2: 1012
 scale: 20.00
-worker 3: 1116
-cpu 1: 11.58
-cpu 2: 16.50
-cpu 3: 11.16
+worker 3: 1013
+cpu 1: 10.16
+cpu 2: 15.18
+cpu 3: 10.13
 iter: 1
 worker input: 50
-load: 39.24
-closer x: 34.50
-closer load: 39.21
+load: 35.47
+closer x: 21.50
+closer load: 35.14
 threadLoad[1-3]: 50 50 50 
 scale: 20.00
-worker 1: 1204
+worker 1: 1020
 scale: 20.00
-worker 2: 1212
+worker 2: 1020
 scale: 20.00
-worker 3: 1212
-cpu 1: 12.04
-cpu 2: 18.18
-cpu 3: 12.12
+worker 3: 1020
+cpu 1: 10.20
+cpu 2: 15.30
+cpu 3: 10.20
 iter: 2
 worker input: 50
-load: 42.34
-closer x: 49.00
-closer load: 42.29
-error increased: 0.03 current: 0.05
+load: 35.70
+closer x: 22.00
+closer load: 36.17
+error increased: 0.33 current: 0.47
 worker next load: 60
-Gain: 0.21  AvgGain: 0.04  Pred@100: 44.52  ratio: 0.52  load_step: 11.00
+Gobs: 0.46  avgGain: 0.09  Gdes: 2.08  ratio: 0.04  load_step: 10.00
+threadLoad[1-3]: 60 60 60 
+scale: 24.00
+worker 1: 1018
+scale: 24.00
+worker 2: 1016
+scale: 24.00
+worker 3: 1024
+cpu 1: 10.18
+cpu 2: 15.24
+cpu 3: 10.24
+iter: 3
+worker input: 60
+load: 35.66
+closer x: 22.00
+closer load: 36.17
+error increased: 0.47 current: 0.51
+worker next load: 70
+Gobs: -40.00  avgGain: -7.93  Gdes: 2.08  ratio: 3.81  load_step: 12.50
+threadLoad[1-3]: 70 70 70 
+scale: 28.00
+worker 1: 1026
+scale: 28.00
+worker 2: 1017
+scale: 28.00
+worker 3: 1018
+cpu 1: 10.26
+cpu 2: 15.25
+cpu 3: 10.18
+iter: 4
+worker input: 70
+load: 35.69
+closer x: 22.00
+closer load: 36.17
+error decreased: 0.51 current: 0.48
+worker next load: 82
+Gobs: 30.00  avgGain: -0.34  Gdes: 2.08  ratio: 0.16  load_step: 12.50
+threadLoad[1-3]: 82 82 82 
+scale: 32.80
+worker 1: 1044
+scale: 32.80
+worker 2: 1027
+scale: 32.80
+worker 3: 1036
+cpu 1: 10.44
+cpu 2: 15.40
+cpu 3: 10.36
+iter: 5
+worker input: 82
+load: 36.20
+closer x: 22.00
+closer load: 36.17
+error decreased: 0.48 current: 0.03
+worker next load: 94
+Gobs: 510.00  avgGain: 101.73  Gdes: 2.08  ratio: 48.93  load_step: 15.63
+threadLoad[1-3]: 94 94 94 
+scale: 37.60
+worker 1: 1043
+scale: 37.60
+worker 2: 1032
+scale: 37.60
+worker 3: 1027
+cpu 1: 10.43
+cpu 2: 15.48
+cpu 3: 10.27
+iter: 6
+worker input: 94
+load: 36.18
+closer x: 22.00
+closer load: 36.17
+error decreased: 0.03 current: 0.01
+worker next load: 109
+Gobs: -20.00  avgGain: 77.38  Gdes: 2.08  ratio: 37.22  load_step: 19.53
+threadLoad[1-3]: 109 109 109 
+scale: 43.60
+worker 1: 1042
+scale: 43.60
+worker 2: 1051
+scale: 43.60
+worker 3: 1049
+cpu 1: 10.42
+cpu 2: 15.76
+cpu 3: 10.49
+iter: 7
+worker input: 109
+load: 36.67
+closer x: 22.00
+closer load: 36.17
+error increased: 0.01 current: 0.50
+worker next load: 128
+Gobs: 490.00  avgGain: 159.90  Gdes: 2.08  ratio: 76.92  load_step: 24.41
+threadLoad[1-3]: 128 128 128 
+scale: 51.20
+worker 1: 1063
+scale: 51.20
+worker 2: 1040
+scale: 51.20
+worker 3: 1050
+cpu 1: 10.63
+cpu 2: 15.60
+cpu 3: 10.50
+iter: 8
+worker input: 128
+load: 36.73
+closer x: 22.50
+closer load: 37.21
+error decreased: 0.50 current: 0.48
+worker next load: 152
+Gobs: 0.12  avgGain: 127.95  Gdes: 2.09  ratio: 61.13  load_step: 30.52
+threadLoad[1-3]: 152 152 152 
+scale: 60.80
+worker 1: 1081
+scale: 60.80
+worker 2: 1067
+scale: 60.80
+worker 3: 1070
+cpu 1: 10.81
+cpu 2: 16.00
+cpu 3: 10.70
+iter: 9
+worker input: 152
+load: 37.51
+closer x: 22.50
+closer load: 37.21
+error decreased: 0.48 current: 0.30
+worker next load: 182
+Gobs: 780.00  avgGain: 258.36  Gdes: 2.09  ratio: 123.43  load_step: 38.15
+threadLoad[1-3]: 182 182 182 
+scale: 72.80
+worker 1: 1073
+scale: 72.80
+worker 2: 1059
+scale: 72.80
+worker 3: 1096
+cpu 1: 10.73
+cpu 2: 15.88
+cpu 3: 10.96
+iter: 10
+worker input: 182
+load: 37.57
+closer x: 22.50
+closer load: 37.21
+error increased: 0.30 current: 0.36
+worker next load: 220
+Gobs: 60.00  avgGain: 218.69  Gdes: 2.09  ratio: 104.48  load_step: 47.68
+threadLoad[1-3]: 220 220 220 
+scale: 88.00
+worker 1: 1069
+scale: 88.00
+worker 2: 1077
+scale: 88.00
+worker 3: 1066
+cpu 1: 10.69
+cpu 2: 16.15
+cpu 3: 10.66
+iter: 11
+worker input: 220
+load: 37.50
+closer x: 22.50
+closer load: 37.21
+error decreased: 0.36 current: 0.29
+worker next load: 267
+Gobs: -70.00  avgGain: 160.95  Gdes: 2.09  ratio: 76.89  load_step: 59.60
+threadLoad[1-3]: 267 267 267 
+scale: 106.80
+worker 1: 1101
+scale: 106.80
+worker 2: 1072
+scale: 106.80
+worker 3: 1117
+cpu 1: 11.01
+cpu 2: 16.08
+cpu 3: 11.17
+iter: 12
+worker input: 267
+load: 38.26
+closer x: 23.00
+closer load: 38.26
+error decreased: 0.29 current: 0.00
+worker next load: 326
+Gobs: 1.52  avgGain: 129.06  Gdes: 2.10  ratio: 61.32  load_step: 74.51
+threadLoad[1-3]: 326 326 326 
+scale: 130.40
+worker 1: 1165
+scale: 130.40
+worker 2: 1143
+scale: 130.40
+worker 3: 1079
+cpu 1: 11.65
+cpu 2: 17.14
+cpu 3: 10.79
+iter: 13
+worker input: 326
+load: 39.58
+closer x: 23.50
+closer load: 39.32
+error increased: 0.00 current: 0.26
+worker next load: 400
+Gobs: 2.64  avgGain: 103.78  Gdes: 2.11  ratio: 49.09  load_step: 93.13
+threadLoad[1-3]: 400 400 400 
+scale: 160.00
+worker 1: 1108
+scale: 160.00
+worker 2: 1142
+scale: 160.00
+worker 3: 1193
+cpu 1: 11.08
+cpu 2: 17.13
+cpu 3: 11.93
+iter: 14
+worker input: 400
+load: 40.14
+closer x: 24.00
+closer load: 40.38
+error decreased: 0.26 current: 0.24
+worker next load: 493
+Gobs: 1.12  avgGain: 83.25  Gdes: 2.12  ratio: 39.25  load_step: 116.42
+threadLoad[1-3]: 493 493 493 
+scale: 197.20
+worker 1: 1167
+scale: 197.20
+worker 2: 1164
+scale: 197.20
+worker 3: 1271
+cpu 1: 11.67
+cpu 2: 17.46
+cpu 3: 12.71
+iter: 15
+worker input: 493
+load: 41.84
+closer x: 24.50
+closer load: 41.44
+error increased: 0.24 current: 0.40
+worker next load: 609
+Gobs: 3.40  avgGain: 67.28  Gdes: 2.12  ratio: 31.66  load_step: 145.52
+threadLoad[1-3]: 609 609 609 
+scale: 243.60
+worker 1: 1292
+scale: 243.60
+worker 2: 1323
+scale: 243.60
+worker 3: 1321
+cpu 1: 12.92
+cpu 2: 19.84
+cpu 3: 13.21
+iter: 16
+worker input: 609
+load: 45.97
+closer x: 26.50
+closer load: 45.68
+error decreased: 0.40 current: 0.29
+worker next load: 754
+Gobs: 2.07  avgGain: 54.24  Gdes: 2.11  ratio: 25.65  load_step: 181.90
+threadLoad[1-3]: 754 754 754 
+scale: 301.60
+worker 1: 1287
+scale: 301.60
+worker 2: 1262
+scale: 301.60
+worker 3: 1241
+cpu 1: 12.87
+cpu 2: 18.93
+cpu 3: 12.41
+iter: 17
+worker input: 754
+load: 44.21
+closer x: 26.00
+closer load: 44.62
+error increased: 0.29 current: 0.41
+worker next load: 935
+Gobs: 3.52  avgGain: 44.09  Gdes: 2.12  ratio: 20.79  load_step: 200.00
+threadLoad[1-3]: 935 935 935 
+scale: 374.00
+worker 1: 1311
+scale: 374.00
+worker 2: 1314
+scale: 374.00
+worker 3: 1305
+cpu 1: 13.11
+cpu 2: 19.71
+cpu 3: 13.05
+iter: 18
+worker input: 935
+load: 45.87
+closer x: 26.50
+closer load: 45.68
+error decreased: 0.41 current: 0.19
+worker next load: 1135
+Gobs: 3.32  avgGain: 35.94  Gdes: 2.11  ratio: 17.00  load_step: 200.00
+threadLoad[1-3]: 1135 1135 1135 
+scale: 454.00
+worker 1: 1366
+scale: 454.00
+worker 2: 1428
+scale: 454.00
+worker 3: 1395
+cpu 1: 13.66
+cpu 2: 21.42
+cpu 3: 13.95
+iter: 19
+worker input: 1135
+load: 49.03
+closer x: 28.00
+closer load: 48.83
+error increased: 0.19 current: 0.20
+worker next load: 1335
+Gobs: 2.11  avgGain: 29.17  Gdes: 2.08  ratio: 14.03  load_step: 200.00
+threadLoad[1-3]: 1335 1335 1335 
+scale: 534.00
+worker 1: 1337
+scale: 534.00
+worker 2: 1576
+scale: 534.00
+worker 3: 1529
+cpu 1: 13.37
+cpu 2: 23.64
+cpu 3: 15.29
+iter: 20
+worker input: 1335
+load: 52.30
+closer x: 29.50
+closer load: 51.90
+error increased: 0.20 current: 0.40
+worker next load: 1535
+Gobs: 2.18  avgGain: 23.77  Gdes: 2.02  ratio: 11.76  load_step: 200.00
+threadLoad[1-3]: 1535 1535 1535 
+scale: 614.00
+worker 1: 1466
+scale: 614.00
+worker 2: 1643
+scale: 614.00
+worker 3: 1525
+cpu 1: 14.66
+cpu 2: 24.64
+cpu 3: 15.25
+iter: 21
+worker input: 1535
+load: 54.55
+closer x: 31.00
+closer load: 54.88
+error decreased: 0.40 current: 0.33
+worker next load: 1735
+Gobs: 1.50  avgGain: 19.32  Gdes: 1.94  ratio: 9.93  load_step: 200.00
+threadLoad[1-3]: 1735 1735 1735 
+scale: 694.00
+worker 1: 1816
+scale: 694.00
+worker 2: 1488
+scale: 694.00
+worker 3: 1916
+cpu 1: 18.16
+cpu 2: 22.32
+cpu 3: 19.16
+iter: 22
+worker input: 1735
+load: 59.64
+closer x: 33.50
+closer load: 59.55
+error decreased: 0.33 current: 0.09
+worker next load: 1935
+Gobs: 2.04  avgGain: 15.86  Gdes: 1.78  ratio: 8.89  load_step: 200.00
+threadLoad[1-3]: 1935 1935 1935 
+scale: 774.00
+worker 1: 1520
+scale: 774.00
+worker 2: 1582
+scale: 774.00
+worker 3: 1495
+cpu 1: 15.20
+cpu 2: 23.73
+cpu 3: 14.95
+iter: 23
+worker input: 1935
+load: 53.88
+closer x: 30.50
+closer load: 53.90
+error decreased: 0.09 current: 0.02
+worker next load: 2135
+Gobs: 1.92  avgGain: 13.07  Gdes: 1.97  ratio: 6.63  load_step: 200.00
+threadLoad[1-3]: 2135 2135 2135 
+scale: 854.00
+worker 1: 2161
+scale: 854.00
+worker 2: 1847
+scale: 854.00
+worker 3: 1696
+cpu 1: 21.61
+cpu 2: 27.70
+cpu 3: 16.96
+iter: 24
+worker input: 2135
+load: 66.27
+closer x: 37.50
+closer load: 66.07
+error increased: 0.02 current: 0.20
+worker next load: 2335
+Gobs: 1.77  avgGain: 10.81  Gdes: 1.47  ratio: 7.34  load_step: 200.00
+threadLoad[1-3]: 2335 2335 2335 
+scale: 934.00
+worker 1: 1702
+scale: 934.00
+worker 2: 2285
+scale: 934.00
+worker 3: 1739
+cpu 1: 17.02
+cpu 2: 34.27
+cpu 3: 17.39
+iter: 25
+worker input: 2335
+load: 68.68
+closer x: 39.50
+closer load: 68.85
+error decreased: 0.20 current: 0.17
+worker next load: 2535
+Gobs: 1.20  avgGain: 8.89  Gdes: 1.31  ratio: 6.79  load_step: 200.00
+threadLoad[1-3]: 2535 2535 2535 
+scale: 1014.00
+worker 1: 2387
+scale: 1014.00
+worker 2: 2005
+scale: 1014.00
+worker 3: 2062
+cpu 1: 23.87
+cpu 2: 30.07
+cpu 3: 20.62
+iter: 26
+worker input: 2535
+load: 74.56
+closer x: 44.50
+closer load: 74.41
+error decreased: 0.17 current: 0.15
+worker next load: 2735
+Gobs: 1.18  avgGain: 7.35  Gdes: 0.93  ratio: 7.92  load_step: 200.00
+threadLoad[1-3]: 2735 2735 2735 
+scale: 1094.00
+worker 1: 2391
+scale: 1094.00
+worker 2: 2470
+scale: 1094.00
+worker 3: 2050
+cpu 1: 23.91
+cpu 2: 37.05
+cpu 3: 20.50
+iter: 27
+worker input: 2735
+load: 81.46
+closer x: 56.50
+closer load: 81.51
+error decreased: 0.15 current: 0.05
+worker next load: 2935
+Gobs: 0.57  avgGain: 5.99  Gdes: 0.33  ratio: 17.84  load_step: 200.00
+threadLoad[1-3]: 2935 2935 2935 
+scale: 1174.00
+worker 1: 1770
+scale: 1174.00
+worker 2: 1760
+scale: 1174.00
+worker 3: 1788
+cpu 1: 17.70
+cpu 2: 26.40
+cpu 3: 17.88
+iter: 28
+worker input: 2935
+load: 61.98
+closer x: 35.00
+closer load: 62.14
+error increased: 0.05 current: 0.16
+worker next load: 3135
+Gobs: 0.91  avgGain: 4.98  Gdes: 1.67  ratio: 2.98  load_step: 200.00
+threadLoad[1-3]: 3135 3135 3135 
+scale: 1254.00
+worker 1: 2294
+scale: 1254.00
+worker 2: 2274
+scale: 1254.00
+worker 3: 2404
+cpu 1: 22.94
+cpu 2: 34.11
+cpu 3: 24.04
+iter: 29
+worker input: 3135
+load: 81.09
+closer x: 55.50
+closer load: 81.16
+error decreased: 0.16 current: 0.07
+worker next load: 3335
+Gobs: 0.93  avgGain: 4.17  Gdes: 0.37  ratio: 11.33  load_step: 200.00
+threadLoad[1-3]: 3335 3335 3335 
+scale: 1334.00
+worker 1: 2686
+scale: 1334.00
+worker 2: 2205
+scale: 1334.00
+worker 3: 1811
+cpu 1: 26.86
+cpu 2: 33.07
+cpu 3: 18.11
+iter: 30
+worker input: 3335
+load: 78.04
+closer x: 49.00
+closer load: 77.93
+error increased: 0.07 current: 0.11
+worker next load: 3535
+Gobs: 0.47  avgGain: 3.43  Gdes: 0.65  ratio: 5.28  load_step: 200.00
+threadLoad[1-3]: 3535 3535 3535 
+scale: 1414.00
+worker 1: 2866
+scale: 1414.00
+worker 2: 2187
+scale: 1414.00
+worker 3: 2266
+cpu 1: 28.66
+cpu 2: 32.80
+cpu 3: 22.66
+iter: 31
+worker input: 3535
+load: 84.12
+closer x: 70.50
+closer load: 84.11
+error decreased: 0.11 current: 0.01
+worker next load: 3735
+Gobs: 0.28  avgGain: 2.80  Gdes: 0.09  ratio: 31.46  load_step: 200.00
+threadLoad[1-3]: 3735 3735 3735 
+scale: 1494.00
+worker 1: 3031
+scale: 1494.00
+worker 2: 2565
+scale: 1494.00
+worker 3: 2649
+cpu 1: 30.31
+cpu 2: 38.47
+cpu 3: 26.49
+iter: 32
+worker input: 3735
+load: 95.27
+closer x: 80.00
+closer load: 84.65
+Reached closer_x > 100.0, stopping correction.
+threadLoad[1-3]: 3735 3735 3735 
+scale: 1494.00
+worker 1: 2027
+scale: 1494.00
+worker 2: 2219
+scale: 1494.00
+worker 3: 2398
+cpu 1: 20.27
+cpu 2: 33.28
+cpu 3: 23.98
+iter: 32
+worker input: 3735
+load: 77.53
+closer x: 48.50
+closer load: 77.60
+threadLoad[1-3]: 3735 3735 3735 
+scale: 1494.00
+worker 1: 1968
+scale: 1494.00
+worker 2: 2709
+scale: 1494.00
+worker 3: 2039
+cpu 1: 19.68
+cpu 2: 40.63
+cpu 3: 20.39
+iter: 32
+worker input: 3735
+load: 80.70
+closer x: 54.50
