@@ -171,25 +171,37 @@ void loop() {
       avgGain = (1 - alpha) * avgGain + alpha * Gobs;
 
       // Ratio de ritmos (deseado/observado)
-      float eps   = 1e-3f;
-      float ratio = fabsf(avgGain) / (Gdes + eps);
+      float eps = 1e-3f;
+      float ratio;
 
-      // *** OPCIÓN 1: solo permitir aumentos (no disminuir nunca) ***
-      if (ratio > 1.05f) {
-        // Ajuste suave con saturación del factor de cambio por iteración
-        float factor = ratio;
-        if (factor > 1.25f) factor = 1.25f;  // máx +25% por iteración
-        load_step *= factor;
-      } // Si ratio <= 1.05, mantenemos el mismo paso (no lo bajamos)
+      float transition_zone = saturation_scale;      // x donde la pendiente empezara a decrecer
+      float saturation_zone = saturation_limit * 0.8; // comienza a frenar  a partir de 80% del x donde concidero sigmoid(>x)=85 del rango
 
-      // OPCIÓN 2: con histeresis arriba/abajo
-      /*
-      if (ratio > 1.10f) {          // lento → sube
-        load_step *= 1.15f;
-      } else if (ratio < 0.90f) {   // demasiado rápido → baja un poco
-        load_step *= 0.95f;
+      // Fase de crecimiento
+      if (closer_x < transition_zone) {
+        ratio = fabsf(avgGain) / (Gdes + eps);     // crece rápido
       }
-      */
+      // Zona de transición (mezcla lineal entre ambas)
+      else if (closer_x < saturation_zone) {
+        float w = (closer_x - transition_zone) / (saturation_zone - transition_zone);
+        float ratio_grow = fabsf(avgGain) / (Gdes + eps);
+        float ratio_brake = fabsf(Gdes) / (avgGain + eps);
+        ratio = (1.0f - w) * ratio_grow + w * ratio_brake; // mezcla suave
+      }
+      // Fase de saturación (control fino)
+      else {
+        ratio = fabsf(Gdes) / (avgGain + eps);     // prioriza estabilidad
+      }
+
+
+      if (ratio > 1.05f) {
+        float factor = 1.0f + 0.15f * (ratio - 1.0f);
+        if (factor > 1.25f) factor = 1.25f;
+        load_step *= factor;
+      } else if (ratio < 0.9f) {
+        load_step *= 0.75f;   // frena si se pasa demasiado
+      }
+      load_step = constrain(load_step, 10.0f, 200.0f);
       
 
       // Límites de seguridad
