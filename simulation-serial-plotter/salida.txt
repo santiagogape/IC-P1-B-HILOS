@@ -1,0 +1,21 @@
+threadLoad[1-3]: 50 50 50 
+scale: 20.00
+woker 1: 1204
+scale: 20.00
+woker 2: 1212
+scale: 20.00
+woker 3: 1212
+cpu 1:12.04
+cpu 2:18.18
+cpu 3:12.12
+iter: 2
+worker input: 50
+load: 42.34
+closer x: 49.00
+closer load: 42.29
+error increased: 0.03 current:0.05
+worker next load: 60
+threadLoad[1-3]: 60 60 60 
+scale: 24.00
+woker 1: 1165
+scale: 24.00
