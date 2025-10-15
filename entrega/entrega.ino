@@ -38,15 +38,143 @@ Veamos algunos detalles e ideas:
 #include <ChRt.h>
 #include <math.h>
 
+#define NUM_THREADS   5  // Three working threads + loadEstimator (top) + 
+                         // loop (as the idle thread)
+                         // TOP thread is thread with id 0
+
+// new
+#define MAX_ITERS 20
+volatile float calibration_inputs[MAX_ITERS];
+volatile float calibration_loads[MAX_ITERS];
+volatile int calibration_for_skip_iter = 0;
+volatile bool skipping = true;
+volatile bool calibrating = false;
+volatile int iter = 0;
+volatile bool correcting = false;
+
+volatile float TABLE[MAX_ITERS][MAX_ITERS];
+float input_all[MAX_ITERS];
+float load_all[MAX_ITERS];
+volatile int n_valid = 0;
+
+void addUnique(float x, float y) {
+  // Evita duplicados exactos
+  for (int i = 0; i < n_valid; i++) {
+    if (fabs(input_all[i] - x) < 0.0001 && fabs(load_all[i] - y) < 0.0001) return;
+  }
+  input_all[n_valid] = x;
+  load_all[n_valid]  = y;
+  n_valid++;
+}
+
+void newtonDifferences(float x[], float y[], int n) {
+  // Inicializa primera columna con y[]
+  for (int i = 0; i < n; i++) {
+    TABLE[i][0] = y[i];
+  }
+
+  // Calcula diferencias divididas
+  for (int j = 1; j < n; j++) {
+    for (int i = 0; i < n - j; i++) {
+      TABLE[i][j] = (TABLE[i+1][j-1] - TABLE[i][j-1]) / (x[i+j] - x[i]);
+    }
+  }
+}
+
+// ====== Imprimir polinomio ======
+void printNewtonPolynomial() {
+  SerialUSB.println("\nPolinomio de Newton:");
+  SerialUSB.print("P(x) = ");
+  for (int i = 0; i < n_valid; i++) {
+    // coeficiente
+    if (i > 0 && TABLE[0][i] >= 0) SerialUSB.print("+");
+    SerialUSB.print(TABLE[0][i], 6);
+
+    // producto (x - xj)
+    for (int j = 0; j < i; j++) {
+      SerialUSB.print("*(x - ");
+      Serial.print(input_all[j], 6);
+      SerialUSB.print(")");
+    }
+
+    if (i < n_valid-1) SerialUSB.print(" ");
+  }
+  SerialUSB.println();
+}
+
+
+float evalInput(float x){
+  return newtonEval(input_all, n_valid, x);
+}
+
+// --- Evalúa el polinomio en un punto usando las diferencias ---
+float newtonEval(float x[], int n, float xp) {
+  float result = TABLE[0][0];
+  float term = 1.0;
+  for (int i = 1; i < n; i++) {
+    term *= (xp - x[i-1]);
+    result += term * TABLE[0][i];
+  }
+  return result;
+}
+
+// ============================================================
+// Busca x tal que evalInput(x) ≈ targetY
+// Supone que evalInput(x) es una función monótonamente creciente
+// ============================================================
+
+float findXforY(float targetY, float x0, float y0, float step = 1.0,
+                int maxExpand = 50, int maxIter = 60, float tol = 1e-4) {
+  //  Determinar dirección de búsqueda
+  float fx0 = y0 - targetY;
+  float dir = (fx0 < 0) ? 1.0 : -1.0;  // si y0 < targetY, busca hacia la derecha
+
+  float a = x0;
+  float fa = fx0;
+  float b = x0 + dir * step;
+  float fb = evalInput(b) - targetY;
+
+  // Expandir intervalo hasta acotar el objetivo
+  int k = 0;
+  while (fa * fb > 0 && k < maxExpand) {
+    a = b;
+    fa = fb;
+    b = a + dir * step;
+    fb = evalInput(b) - targetY;
+    k++;
+  }
+
+  // Si no se logró acotar, devolver NaN
+  if (fa * fb > 0) return NAN;
+
+  // Bisección
+  for (int i = 0; i < maxIter; i++) {
+    float m  = 0.5f * (a + b);
+    float fm = evalInput(m) - targetY;
+
+    if (fabs(fm) < tol || fabs(b - a) < tol)
+      return m;
+
+    if (fa * fm <= 0) {
+      b = m;
+      fb = fm;
+    } else {
+      a = m;
+      fa = fm;
+    }
+  }
+
+  return 0.5f * (a + b); // última aproximación
+}
+
+
 //------------------------------------------------------------------------------
 // Parametrization
 //------------------------------------------------------------------------------
 #define USE_DOUBLE    FALSE   // Change to TRUE to use double precision (heavier)
 
 #define CYCLE_MS      1000
-#define NUM_THREADS   5  // Three working threads + loadEstimator (top) + 
-                         // loop (as the idle thread)
-                         // TOP thread is thread with id 0
+
 
 char thread_name[NUM_THREADS][15] = { "top", 
                                        "worker_1", "worker_2", "worker_3",
@@ -111,7 +239,7 @@ static THD_FUNCTION(top, arg)
   // Reset top_sem as "taken"
   chBSemReset(&top_sem, true);
 
-  while (!chThdShouldTerminateX()) {
+  while (!chThdShouldTerminateX()) { // => loop(){}
     
     // Wait a certain amount of time
     // chThdSleepMilliseconds(CYCLE_MS);
@@ -141,8 +269,14 @@ static THD_FUNCTION(top, arg)
       thdLoad->ticksTotal = ticks;
       accumTicks += thdLoad->ticksPerCycle;
     }
-    
-    float IdleCPULoad = 0.0;
+
+    SerialUSB.print("threadLoad[1-3]: ");
+    for (int i = 1; i < 4; i++) {
+      SerialUSB.print(threadLoad[i]);
+      SerialUSB.print(" ");
+    }
+    SerialUSB.println();
+    float load = 0.0;
     for (int tid = 1; tid < NUM_THREADS; tid++) {
       threadLoad_t * thdLoad = &sysLoad.threadLoad[tid];
       thdLoad->loadPerCycle_per = (100 * (float)thdLoad->ticksPerCycle) / accumTicks;
@@ -150,18 +284,105 @@ static THD_FUNCTION(top, arg)
       SerialUSB.print("  ticks(last cycle): ");
       SerialUSB.print(thdLoad->ticksPerCycle);
       SerialUSB.print("  CPU(%): ");
-      IdleCPULoad = thdLoad->loadPerCycle_per;
-      SerialUSB.print(IdleCPULoad);
+      SerialUSB.print(thdLoad->loadPerCycle_per);
       SerialUSB.print("   Cycle duration(ms): ");
       SerialUSB.print(threadCycle_ms[tid]);
       SerialUSB.print("  period(ms): ");
-      SerialUSB.println(threadEffectivePeriod_ms[tid]);
+      SerialUSB.print(threadEffectivePeriod_ms[tid]);
+      if(tid<4){
+        load += thdLoad->loadPerCycle_per;
+        SerialUSB.print(" cummulative load: ");
+        SerialUSB.println(load);
+        }
     }
     SerialUSB.println();
-    
-    if (IdleCPULoad > 15.0) {
-      SerialUSB.println("idle thread using too much CPU. Correcting to:");
-    }
+      threadLoad_t * thdLoad = &sysLoad.threadLoad[4];
+      SerialUSB.println("idle thread using too much CPU. Correcting");
+
+      if (skipping) {
+        SerialUSB.print("iter to skip: "); SerialUSB.println(calibration_for_skip_iter);
+        SerialUSB.print("worker input: "); SerialUSB.println(threadLoad[1]);
+        SerialUSB.print("load: "); SerialUSB.println(load);
+        calibration_inputs[calibration_for_skip_iter] = threadLoad[1];
+        calibration_loads[calibration_for_skip_iter] = load;
+        if (load>=60.0) {
+          calibrating = true;
+          skipping = false;
+          SerialUSB.println("expected to enter transition");SerialUSB.println();
+        }
+        if (!calibrating){
+          SerialUSB.print("skipping iter: ");SerialUSB.println(calibration_for_skip_iter);
+          float prev = threadLoad[1];
+          for (int i = 1; i < 4; i++) {
+            threadLoad[i] = prev*1.5;
+          }
+          calibration_for_skip_iter++;
+        }
+        
+      } else if(calibrating) {
+        // calibrating
+        SerialUSB.print("input: ");
+        for (int i=0;i<5;i++){
+          SerialUSB.print(calibration_inputs[i]);SerialUSB.print(", ");
+        }
+        SerialUSB.println();
+        SerialUSB.print("load: ");
+        for (int i=0;i<5;i++){
+          SerialUSB.print(calibration_loads[i]);SerialUSB.print(", ");
+        }
+        SerialUSB.println();
+        SerialUSB.println();
+        for (int i = 0; i <= calibration_for_skip_iter; i++) {
+          if (calibration_inputs[i] != 0.0)
+            addUnique(calibration_inputs[i], calibration_loads[i]);
+        }
+
+        SerialUSB.println("Pares únicos (input, load):");
+        for (int i = 0; i < n_valid; i++) {
+          SerialUSB.print(input_all[i]); SerialUSB.print(" , ");
+          SerialUSB.println(load_all[i]);
+        }
+
+        newtonDifferences(input_all, load_all, n_valid);
+        // Mostrar coeficientes
+        SerialUSB.println("\nCoeficientes de Newton (diferencias divididas):");
+        for (int i = 0; i < n_valid; i++) {
+          SerialUSB.print("a"); SerialUSB.print(i); SerialUSB.print(" = ");
+          SerialUSB.println(TABLE[0][i], 6);
+        }
+
+        printNewtonPolynomial();
+        calibrating = false;
+        correcting = true;
+
+        float closer = findXforY(85.0,168.0,66.47,5.0);
+        if (!isnan(closer)) {
+          Serial.print("closer x ≈ "); Serial.println(closer, 4);
+          Serial.print("evalInput(x) ≈ "); Serial.println(evalInput(closer), 4);
+        } else {
+          Serial.println("No se pudo acotar la solución.");
+          closer = 200.0;
+        }
+        for (int i=1;i<4;i++){
+          threadLoad[i]=closer; // estimated
+        }
+      } else {
+        float input = threadLoad[1];
+        SerialUSB.print("iter: ");SerialUSB.println(iter);
+        SerialUSB.print("input: ");SerialUSB.println(input);
+        SerialUSB.print("load: ");SerialUSB.println(load);
+
+        if (load-85.0>1.0) {
+          for (int i=1;i<4;i++){
+            threadLoad[i]=input - 1; 
+          }
+        } else if (85.0 - load > 1.0) {
+          for (int i=1;i<4;i++){
+            threadLoad[i]=input + 1; 
+          }
+        }
+        iter++;
+      }
 
     // Switch the led state
     ledState = (ledState == HIGH) ? LOW : HIGH;
@@ -205,11 +426,14 @@ static THD_FUNCTION(worker, arg)
     deadline_i += period_i;
     
 // uncommented
-    SerialUSB.print(worker_ID);
+/*
+SerialUSB.print(worker_ID);
     SerialUSB.print(" ");
     SerialUSB.print(deadline_i);
     SerialUSB.print(" ");
     SerialUSB.println(chVTGetSystemTimeX());
+*/
+    
 
     lastBeginTime_i = beginTime_i;
     threadCycle_ms[worker_ID] = TIME_I2MS(chVTGetSystemTimeX() - beginTime_i);
@@ -246,6 +470,7 @@ void chSetup()
   if (CH_CFG_NO_IDLE_THREAD == FALSE) {
     SerialUSB.println("You must set CH_CFG_NO_IDLE_THREAD to TRUE");
   }
+
   
   // Start top thread
   sysLoad.threadLoad[0].thd = chThdCreateStatic(waTop, sizeof(waTop),

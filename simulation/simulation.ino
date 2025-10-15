@@ -1,5 +1,6 @@
 #include <math.h>
 
+
 // ticks per cicle
 int ticksForWorker(int num) {
   float scale = 0.4 * num;
